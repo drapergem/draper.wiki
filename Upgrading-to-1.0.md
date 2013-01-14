@@ -1,67 +1,50 @@
-A lot has changed in Draper 1.0! Here's a quick guide to the changes that might affect your app. *work in progress*
+A lot has changed in Draper 1.0, both under the hood and in the API. You can check out the [change log](https://github.com/drapergem/draper/blob/v1.0.0/CHANGELOG.md) or the [compare view](https://github.com/drapergem/draper/compare/v0.18.0...v1.0.0) to see the extent of the changes, but if you just want to get up and running, here's a quick guide to how to upgrade from Draper 0.18.
 
-# Renaming
-The most obvious change is that a lot of things have been renamed.
+## Renaming
 
-* `Draper::Base` is now `Draper::Decorator`.
-* `Draper::DecoratedEnumerableProxy` is now `Draper::CollectionDecorator`.
-* `Draper::ModelSupport` is now `Draper::Decoratable`. It's automatically included in `ActiveRecord::Base` and `Mongoid::Document`, so if your models inherit from these you're good to go. If not, you can manually include this module, which adds a `decorate` instance method to your models.
+### `Draper::Base` is now `Draper::Decorator`
+You'll need to update your decorators' superclass (don't forget that you can have an `ApplicationDecorator` and inherit from that!).
 
-# Other changes
+### `Draper::DecoratorEnumerableProxy` is now `Draper::CollectionDecorator`
+You might not have been inheriting from this class yourself, but doing so is a great way to [add methods](https://github.com/drapergem/draper/blob/master/README.md#collections) to your decorated collections (e.g. for pagination).
 
-## In `Decorator`
+### `Draper::ModelSupport` is now `Draper::Decoratable`
+It's included by default into `ActiveRecord::Base` and `Mongoid::Document`, so if your models inherit from one of those, you're already set. If you want to decorate plain old Ruby objects, you should include this module manually to get a `decorate` instance method.
 
-### `.decorate` and `.decorate_collection`
-`Decorator.decorate(my_object)` is now just a simple alias for `Decorator.new(my_object)`. The `:infer` option has been removed, so if you want to infer the decorator from the source object, just use `my_object.decorate`.
+## Delegation
 
-This also means that it no longer creates `CollectionDecorator`s when you pass it an enumerable. You can therefore use a decorator on an array or similar, and it will decorate the collection itself instead of the items of the collection.
+### Decorators don't automatically delegate missing methods to the model
+To regain this behavior you need to add `delegate_all` to the top of your decorator. Newly-generated decorators will have this by default.
 
-When you want to decorate each item of a collection, you should use the aptly named `decorate_collection` method instead. `ProductDecorator.decorate(Product.all)` becomes `ProductDecorator.decorate_collection(Product.all)`.
+### Removed method security (`allows`, `denies`, and `denies_all`)
+If you were previously controlling which methods were delegated using `allows`, `denies`, or `denies_all`, these methods have now been removed. Now, to control delegation *don't* add the `delegate_all`. For `denies_all`-style behavior, that's it, you're done!
 
+To bring some delegation back into play, you can use the standard [`Module.delegate`](http://api.rubyonrails.org/classes/Module.html#method-i-delegate) from Active Support. We've overridden it to make `to: :source` the default, so you can just write `delegate :foo, :bar` where you might have had `allows :foo, :bar`. Unfortunately, if you were using `denies`, you're out of luck (unless you override `method_missing` yourself) - try switching to a whitelist approach instead.
 
-### `.decorates_finders`
-Automatic decoration of ActiveRecord finder methods is no longer included by default. If you want to do `ProductDecorator.find(1)` instead of `ProductDecorator.decorate(Product.find(1))` or `Product.find(1).decorate`, you need to call `decorates_finders` in your decorator definition.
+### Delegating class methods - `decorates` is now optional
+`delegates_all` will also try to send missing class methods to the model class. If you follow the naming convention of `SomeModelDecorator` decorating `SomeModel`, Draper infers the model class from the decorator class and you don't need to put `decorates :some_model` at the top any more. If you don't follow this convention, you'll still need the `decorates` if you want the class methods to be delegated.
 
-```ruby
-class ProductDecorator < Draper::Decorator
-  decorates_finders
-end
-```
+## Decorating things
 
-### `.decorates`
-`decorates` is now optional. If you follow the standard naming convention that `ProductDecorator` decorates a `Product`, you can omit `decorates`. In fact, if you don't intend to delegate class methods from the decorator to the model, you can omit it even if you don't follow the convention!
+### Don't use `Decorator.decorate` on a collection
+Previously, when you did `ProductDecorator.decorate(Product.all)`, Draper guessed that what you actually wanted was a *collection* of `ProductDecorator`s. Now, you need to tell it explicitly by doing `ProductDecorator.decorate_collection(Product.all)`.
 
-Previously, if you omitted `decorates`, the decorator would use the class of the first object it decorated:
+Note that for Active Record queries you can do `Product.where(color: "red").decorate` instead. However, in Rails 3 `all` returns an array, not a query, so `Product.all.decorate` won't work (but you can instead do `Product.scoped.decorate`).
 
-```ruby
-ProductDecorator.some_class_method  # NoMethodError
-ProductDecorator.decorate(Widget.first)
-ProductDecorator.some_class_method  # calls Widget.some_class_method
-```
+### `new` by any other name
+Without the collection-decorating magic, `ProductDecorator.decorate` is now a simple alias for `ProductDecorator.new`. Even more tersely, though, you can use the `decorate` instance method on models - `Product.find(params[:id]).decorate`.
 
-Now, the decorator infers the source class from its own name:
+### Decorated finders are now opt-in
+Draper no longer decorates `ProductDecorator.find(id)` and other finder methods out of the box. Other methods of decorating found objects (e.g. `Product.find(id).decorate`) should be preferred, but if you want to get this functionality back you can add `decorates_finders` to your decorator definition.
 
-```ruby
-ProductDecorator.some_class_method  # calls Product.some_class_method
-ProductDecorator.decorate(Widget.first)
-ProductDecorator.some_class_method  # still calls Product.some_class_method
-```
+## Referencing the model
 
+### No more automatically-named accessor
+A `ProductDecorator` used to magically get a `product` method that returned the underlying model. That isn't generated any more - it's now just called `source` (and aliased to `model`). You can get your `product` method back by adding an `alias_method :product, :source`.
 
-### `#model` and `#source`
-To get the object being decorated, there are several options. You can use `my_decorator.model`, `my_decorator.source`, or `my_decorator.to_source`. Because decorators can be used on objects that are not models, we now prefer to use `source`, which also works on collection decorators to get the undecorated collection. If you prefer it, `model` is still available.
+## Storing extra data
 
-Previously, the decorator automatically aliased `source` to the name of the model (e.g. a `ProductDecorator` would have a `product` method). This is no longer the case, and you should use `alias_method :product, :source` in your decorator if you want to restore this behaviour.
+### Options aren't saved, use `context`
+Decorators are now fussy about the options you give them. In 0.18 you could save extra contextual information by doing `Decorator.decorate(model, role: "admin")` and then accessing it through the saved `options` hash.
 
-
-## In specs
-
-### Matchers
-
-You can take advantage of the free RSpec matchers that come with the new `decorated?` and `decorated_with?` methods:
-
-```ruby
-my_object.should be_decorated
-# or
-my_object.should be_decorated_with ProductDecorator
-```
+In 1.0 you should use the `:context` option: `Decorator.decorate(model, context: {role: "admin"})`. The hash is then available through the `context` method, as you might expect.
