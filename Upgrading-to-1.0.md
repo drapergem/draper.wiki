@@ -1,4 +1,4 @@
-A lot has changed in Draper 1.0, both under the hood and in the API. You can check out the [change log](https://github.com/drapergem/draper/blob/v1.0.0/CHANGELOG.md) or the [compare view](https://github.com/drapergem/draper/compare/v0.18.0...v1.0.0) to see the extent of the changes, but if you just want to get up and running, here's a quick guide to how to upgrade from Draper 0.18.
+A lot has changed in Draper 1.0, both under the hood and in the API. You can check out the [change log](https://github.com/drapergem/draper/blob/v1.0.0/CHANGELOG.md) or the [compare view](https://github.com/drapergem/draper/compare/v0.18.0...v1.0.0) to see the extent of the changes, but if you just want to get up and running, here's a quick guide to how to upgrade from Draper 0.x.
 
 ## Renaming
 
