@@ -31,8 +31,8 @@ Previously, when you did `ProductDecorator.decorate(Product.all)`, Draper guesse
 
 Note that for Active Record queries you can do `Product.where(color: "red").decorate` instead. However, in Rails 3 `all` returns an array, not a query, so `Product.all.decorate` won't work (but you can instead do `Product.scoped.decorate`).
 
-### `new` by any other name
-Without the collection-decorating magic, `ProductDecorator.decorate` is now a simple alias for `ProductDecorator.new`. Even more tersely, though, you can use the `decorate` instance method on models - `Product.find(params[:id]).decorate`.
+### `Decorator.decorate` is the same as `Decorator.new`
+Without the collection-decorating magic, `Decorator.decorate` is now a simple alias for `Decorator.new`. Even more tersely, though, you can use the `decorate` instance method on models - `Product.find(params[:id]).decorate`.
 
 ### Decorated finders are now opt-in
 Draper no longer decorates `ProductDecorator.find(id)` and other finder methods out of the box. Other methods of decorating found objects (e.g. `Product.find(id).decorate`) should be preferred, but if you want to get this functionality back you can add `decorates_finders` to your decorator definition.
