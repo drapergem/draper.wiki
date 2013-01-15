@@ -22,7 +22,7 @@ If you were previously controlling which methods were delegated using `allows`, 
 To bring some delegation back into play, you can use the standard [`Module.delegate`](http://api.rubyonrails.org/classes/Module.html#method-i-delegate) from Active Support. We've overridden it to make `to: :source` the default, so you can just write `delegate :foo, :bar` where you might have had `allows :foo, :bar`. Unfortunately, if you were using `denies`, you're out of luck (unless you override `method_missing` yourself) - try switching to a whitelist approach instead.
 
 ### Delegating class methods - `decorates` is now optional
-`delegates_all` will also try to send missing class methods to the model class. If you follow the naming convention of `SomeModelDecorator` decorating `SomeModel`, Draper infers the model class from the decorator class and you don't need to put `decorates :some_model` at the top any more. If you don't follow this convention, you'll still need the `decorates` if you want the class methods to be delegated.
+`delegate_all` will also try to send missing class methods to the model class. If you follow the naming convention of `SomeModelDecorator` decorating `SomeModel`, Draper infers the model class from the decorator class and you don't need to put `decorates :some_model` at the top any more. If you don't follow this convention, you'll still need the `decorates` if you want the class methods to be delegated.
 
 ## Decorating things
 
