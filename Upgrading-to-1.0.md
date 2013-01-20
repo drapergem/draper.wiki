@@ -29,7 +29,7 @@ To bring some delegation back into play, you can use the standard [`Module.deleg
 ### Don't use `Decorator.decorate` on a collection
 Previously, when you did `ProductDecorator.decorate(Product.all)`, Draper guessed that what you actually wanted was a *collection* of `ProductDecorator`s. Now, you need to tell it explicitly by doing `ProductDecorator.decorate_collection(Product.all)`.
 
-Note that for Active Record queries you can do `Product.where(color: "red").decorate` instead. However, in Rails 3 `all` returns an array, not a query, so `Product.all.decorate` won't work (but you can instead do `Product.scoped.decorate`).
+Note that for Active Record queries you can do `Product.where(color: "red").decorate` instead. However, in Rails 3 `all` returns an array, not a query, so `Product.all.decorate` won't work (but you can instead do `Product.scoped.decorate` or `Product.popular.decorate`). Since Rails 4, `all` returns a query so `Product.all.decorate` will work. 
 
 ### `Decorator.decorate` is the same as `Decorator.new`
 Without the collection-decorating magic, `Decorator.decorate` is now a simple alias for `Decorator.new`. Even more tersely, though, you can use the `decorate` instance method on models - `Product.find(params[:id]).decorate`.
