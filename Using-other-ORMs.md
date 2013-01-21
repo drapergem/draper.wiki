@@ -6,7 +6,5 @@ Mongoid 2.x does not provide a load hook for automatic inclusion of the `Decorat
 
 ```ruby
 # config/initializers/mongoid.rb
-module Mongoid::Document
-  include Draper::Decoratable
-end
+Draper.setup_orm Mongoid::Document
 ```
