@@ -49,6 +49,18 @@ A `DecoratedEnumerableProxy` proxied missing methods to the source collection mu
 
 The new `CollectionDecorator` is designed to avoid these inconsistencies by never delegating methods to the source - all array methods are delegated to the decorated collection, not the source collection. However, sometimes you do need access to the underlying collection (e.g. when using pagination gems that add methods to `ActiveRecord::Relation`). In this case you can access the protected `source` method in a custom subclass of `CollectionDecorator` (e.g. a `PaginatingDecorator`). See the [README](https://github.com/drapergem/draper#using-pagination) for examples.
 
+This change will break your application if you were previously doing something like this:
+
+```ruby
+@article = Article.find(params[:id]).decorate
+
+# ArticleDecorator decorates_association :comments
+@article.comments.build
+# => NoMethodError
+```
+
+We would suggest that you avoid using decorators in this way - they are designed to interact with the view, not to be modified in the controller. Make sure decoration is the last thing that happens before you hand off to the view.
+
 ## Storing extra data
 
 ### Options aren't saved, use `context`
