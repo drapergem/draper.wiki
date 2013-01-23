@@ -42,6 +42,13 @@ Draper no longer decorates `ProductDecorator.find(id)` and other finder methods 
 ### No more automatically-named accessor
 A `ProductDecorator` used to magically get a `product` method that returned the underlying model. That isn't generated any more - it's now just called `source` (and aliased to `model`). You can get your `product` method back by adding an `alias_method :product, :source`.
 
+## Using collection decorators
+
+### Delegating to the source
+A `DecoratedEnumerableProxy` proxied missing methods to the source collection much like a regular decorator. However, this could lead to inconsistent state if the method modified the collection (e.g. `build`) because the collection of decorators was not updated to match.
+
+The new `CollectionDecorator` is designed to avoid these inconsistencies by never delegating methods to the source - all array methods are delegated to the decorated collection, not the source collection. However, sometimes you do need access to the underlying collection (e.g. when using pagination gems that add methods to `ActiveRecord::Relation`). In this case you can access the protected `source` method in a custom subclass of `CollectionDecorator` (e.g. a `PaginatingDecorator`). See the [README](https://github.com/drapergem/draper#using-pagination) for examples.
+
 ## Storing extra data
 
 ### Options aren't saved, use `context`
