@@ -8,3 +8,14 @@ Mongoid 2.x does not provide a load hook for automatic inclusion of the `Decorat
 # config/initializers/mongoid.rb
 Draper.setup_orm Mongoid::Document
 ```
+
+## Sequel
+
+For [Sequel](https://github.com/jeremyevans/sequel) models, you can put the following in an initializer:
+
+```ruby
+# config/initializers/sequel.rb
+class Sequel::Model
+  include Draper::Decoratable
+end
+```
